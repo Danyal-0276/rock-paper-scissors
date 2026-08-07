@@ -1,16 +1,4 @@
-interface ScoreBoardProps {
-  aLabel: string;
-  bLabel: string;
-  aScore: number;
-  bScore: number;
-}
-
-export function ScoreBoard({
-  aLabel,
-  bLabel,
-  aScore,
-  bScore,
-}: ScoreBoardProps) {
+export function ScoreBoard({ aLabel, bLabel, aScore, bScore }) {
   return (
     <div className="score-board" aria-live="polite">
       <div className="score-card">

@@ -2,18 +2,15 @@
 
 import { useCallback, useState } from "react";
 import { applyScore, emptyScore, resolveRound } from "@/lib/game/engine";
-import type { Choice, RoundResult, Score } from "@/lib/game/types";
-
-type Phase = "pickA" | "pickB" | "revealed";
 
 export function useLocalGame() {
-  const [phase, setPhase] = useState<Phase>("pickA");
-  const [pendingA, setPendingA] = useState<Choice | null>(null);
-  const [score, setScore] = useState<Score>(() => emptyScore());
-  const [lastRound, setLastRound] = useState<RoundResult | null>(null);
+  const [phase, setPhase] = useState("pickA");
+  const [pendingA, setPendingA] = useState(null);
+  const [score, setScore] = useState(() => emptyScore());
+  const [lastRound, setLastRound] = useState(null);
 
   const pick = useCallback(
-    (choice: Choice) => {
+    (choice) => {
       if (phase === "pickA") {
         setPendingA(choice);
         setPhase("pickB");

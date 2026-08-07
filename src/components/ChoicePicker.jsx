@@ -1,19 +1,9 @@
 "use client";
 
-import { CHOICES, type Choice } from "@/lib/game/types";
+import { CHOICES } from "@/lib/game/types";
 import { ChoiceButton } from "./ChoiceButton";
 
-interface ChoicePickerProps {
-  disabled?: boolean;
-  selected?: Choice | null;
-  onPick: (choice: Choice) => void;
-}
-
-export function ChoicePicker({
-  disabled,
-  selected,
-  onPick,
-}: ChoicePickerProps) {
+export function ChoicePicker({ disabled, selected, onPick }) {
   return (
     <div className="choices" role="group" aria-label="Choose rock, paper, or scissors">
       {CHOICES.map((c) => (

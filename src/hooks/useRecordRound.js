@@ -1,25 +1,19 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import type { RoundOutcome } from "@/lib/game/types";
-import {
-  recordResult,
-  type StatsMode,
-} from "@/lib/stats/leaderboard";
+import { recordResult } from "@/lib/stats/leaderboard";
 
-const recorded = new Set<string>();
+const recorded = new Set();
 
-/** Record one finished round onto the local leaderboard. */
-export function useRecordRound(opts: {
-  mode: StatsMode;
-  roundId: string | null;
-  outcome: RoundOutcome | null;
-  aName: string;
-  bName: string;
-  enabled?: boolean;
+export function useRecordRound({
+  mode,
+  roundId,
+  outcome,
+  aName,
+  bName,
+  enabled = true,
 }) {
-  const { mode, roundId, outcome, aName, bName, enabled = true } = opts;
-  const last = useRef<string | null>(null);
+  const last = useRef(null);
 
   useEffect(() => {
     if (!enabled || !roundId || !outcome) return;

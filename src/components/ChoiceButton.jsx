@@ -1,22 +1,9 @@
 "use client";
 
 import { ChoiceIcon } from "./ChoiceIcon";
-import type { Choice } from "@/lib/game/types";
 import { labelChoice } from "@/lib/game/types";
 
-interface ChoiceButtonProps {
-  choice: Choice;
-  selected?: boolean;
-  disabled?: boolean;
-  onClick: (choice: Choice) => void;
-}
-
-export function ChoiceButton({
-  choice,
-  selected,
-  disabled,
-  onClick,
-}: ChoiceButtonProps) {
+export function ChoiceButton({ choice, selected, disabled, onClick }) {
   return (
     <button
       type="button"

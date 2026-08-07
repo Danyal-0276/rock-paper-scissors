@@ -1,11 +1,6 @@
-import type { Choice } from "@/lib/game/types";
+"use client";
 
-interface ChoiceIconProps {
-  choice: Choice;
-  className?: string;
-}
-
-export function ChoiceIcon({ choice, className = "icon" }: ChoiceIconProps) {
+export function ChoiceIcon({ choice, className = "icon" }) {
   if (choice === "rock") {
     return (
       <svg className={className} viewBox="0 0 64 64" aria-hidden="true">
@@ -73,12 +68,7 @@ export function ChoiceIcon({ choice, className = "icon" }: ChoiceIconProps) {
           <stop offset="100%" stopColor="#64748b" />
         </linearGradient>
       </defs>
-      <g
-        fill="none"
-        stroke="url(#sciGrad)"
-        strokeWidth="4"
-        strokeLinecap="round"
-      >
+      <g fill="none" stroke="url(#sciGrad)" strokeWidth="4" strokeLinecap="round">
         <path d="M20 18l24 28M44 18L20 46" />
         <circle cx="18" cy="16" r="5" fill="#94a3b8" stroke="none" />
         <circle cx="46" cy="16" r="5" fill="#94a3b8" stroke="none" />

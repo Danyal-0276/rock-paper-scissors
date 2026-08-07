@@ -1,17 +1,7 @@
 "use client";
 
 import { ChoiceIcon } from "./ChoiceIcon";
-import type { Choice, RoundOutcome } from "@/lib/game/types";
 import { labelChoice } from "@/lib/game/types";
-
-interface RoundResultBannerProps {
-  aLabel: string;
-  bLabel: string;
-  aChoice: Choice;
-  bChoice: Choice;
-  outcome: RoundOutcome;
-  message: string;
-}
 
 export function RoundResultBanner({
   aLabel,
@@ -20,7 +10,7 @@ export function RoundResultBanner({
   bChoice,
   outcome,
   message,
-}: RoundResultBannerProps) {
+}) {
   return (
     <div className="reveal-panel">
       <div className="reveal-row">

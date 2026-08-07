@@ -1,43 +1,29 @@
-export type StatsMode = "local" | "ai" | "online";
-
-export type LeaderboardEntry = {
-  name: string;
-  wins: number;
-  losses: number;
-  draws: number;
-};
-
-export type LeaderboardStore = Record<StatsMode, Record<string, LeaderboardEntry>>;
-
 const STORAGE_KEY = "rps-leaderboard-v1";
 const NICK_KEY = "rps-online-nick";
 const LOCAL_NAMES_KEY = "rps-local-names";
 
-const EMPTY: LeaderboardStore = {
+const EMPTY = {
   local: {},
   ai: {},
   online: {},
 };
 
-function emptyEntry(name: string): LeaderboardEntry {
+function emptyEntry(name) {
   return { name, wins: 0, losses: 0, draws: 0 };
 }
 
-function ensureEntry(
-  bucket: Record<string, LeaderboardEntry>,
-  name: string
-): LeaderboardEntry {
+function ensureEntry(bucket, name) {
   const key = name.trim() || "Player";
   if (!bucket[key]) bucket[key] = emptyEntry(key);
-  return bucket[key]!;
+  return bucket[key];
 }
 
-export function loadLeaderboard(): LeaderboardStore {
+export function loadLeaderboard() {
   if (typeof window === "undefined") return structuredClone(EMPTY);
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return structuredClone(EMPTY);
-    const parsed = JSON.parse(raw) as LeaderboardStore;
+    const parsed = JSON.parse(raw);
     return {
       local: parsed.local ?? {},
       ai: parsed.ai ?? {},
@@ -48,7 +34,7 @@ export function loadLeaderboard(): LeaderboardStore {
   }
 }
 
-function saveLeaderboard(store: LeaderboardStore) {
+function saveLeaderboard(store) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
 }
 
@@ -56,12 +42,7 @@ export function resetLeaderboard() {
   localStorage.removeItem(STORAGE_KEY);
 }
 
-export function recordResult(opts: {
-  mode: StatsMode;
-  winnerName?: string | null;
-  loserName?: string | null;
-  drawNames?: [string, string];
-}) {
+export function recordResult(opts) {
   const store = loadLeaderboard();
   const bucket = store[opts.mode];
 
@@ -78,16 +59,13 @@ export function recordResult(opts: {
   return store;
 }
 
-export function entriesForMode(
-  store: LeaderboardStore,
-  mode: StatsMode | "all"
-): LeaderboardEntry[] {
+export function entriesForMode(store, mode) {
   if (mode !== "all") {
     return Object.values(store[mode]).sort(compareEntries);
   }
 
-  const merged: Record<string, LeaderboardEntry> = {};
-  for (const m of ["local", "ai", "online"] as StatsMode[]) {
+  const merged = {};
+  for (const m of ["local", "ai", "online"]) {
     for (const entry of Object.values(store[m])) {
       const cur = ensureEntry(merged, entry.name);
       cur.wins += entry.wins;
@@ -98,7 +76,7 @@ export function entriesForMode(
   return Object.values(merged).sort(compareEntries);
 }
 
-function compareEntries(a: LeaderboardEntry, b: LeaderboardEntry) {
+function compareEntries(a, b) {
   if (b.wins !== a.wins) return b.wins - a.wins;
   if (a.losses !== b.losses) return a.losses - b.losses;
   const gamesA = a.wins + a.losses + a.draws;
@@ -107,29 +85,29 @@ function compareEntries(a: LeaderboardEntry, b: LeaderboardEntry) {
   return a.name.localeCompare(b.name);
 }
 
-export function winPercent(entry: LeaderboardEntry): number {
+export function winPercent(entry) {
   const total = entry.wins + entry.losses + entry.draws;
   if (total === 0) return 0;
   return Math.round((entry.wins / total) * 100);
 }
 
-export function loadOnlineNick(): string {
+export function loadOnlineNick() {
   if (typeof window === "undefined") return "You";
   return localStorage.getItem(NICK_KEY) || "You";
 }
 
-export function saveOnlineNick(nick: string) {
+export function saveOnlineNick(nick) {
   localStorage.setItem(NICK_KEY, nick.trim() || "You");
 }
 
-export function loadLocalNames(): { a: string; b: string } {
+export function loadLocalNames() {
   if (typeof window === "undefined") {
     return { a: "Player 1", b: "Player 2" };
   }
   try {
     const raw = localStorage.getItem(LOCAL_NAMES_KEY);
     if (!raw) return { a: "Player 1", b: "Player 2" };
-    const parsed = JSON.parse(raw) as { a?: string; b?: string };
+    const parsed = JSON.parse(raw);
     return {
       a: parsed.a?.trim() || "Player 1",
       b: parsed.b?.trim() || "Player 2",
@@ -139,7 +117,7 @@ export function loadLocalNames(): { a: string; b: string } {
   }
 }
 
-export function saveLocalNames(a: string, b: string) {
+export function saveLocalNames(a, b) {
   localStorage.setItem(
     LOCAL_NAMES_KEY,
     JSON.stringify({

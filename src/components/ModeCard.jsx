@@ -1,13 +1,6 @@
 import Link from "next/link";
 
-interface ModeCardProps {
-  href: string;
-  title: string;
-  description: string;
-  cta: string;
-}
-
-export function ModeCard({ href, title, description, cta }: ModeCardProps) {
+export function ModeCard({ href, title, description, cta }) {
   return (
     <Link href={href} className="mode-card">
       <h2>{title}</h2>

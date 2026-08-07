@@ -6,14 +6,7 @@ import {
   applyScore,
   emptyScore,
   resolveRound,
-} from "./src/lib/game/engine";
-import type { Choice, RoundResult, Score, Seat } from "./src/lib/game/types";
-import type {
-  ClientToServerEvents,
-  RoomPhase,
-  RoomPublicState,
-  ServerToClientEvents,
-} from "./src/lib/socket/types";
+} from "./src/lib/game/engine.js";
 
 const dev = process.env.NODE_ENV !== "production";
 const hostname = "localhost";
@@ -22,18 +15,10 @@ const port = Number(process.env.PORT || 3000);
 const app = next({ dev, hostname, port });
 const handle = app.getRequestHandler();
 
-interface Room {
-  code: string;
-  players: { A: string | null; B: string | null };
-  score: Score;
-  locks: { A: Choice | null; B: Choice | null };
-  lastRound: RoundResult | null;
-  phase: RoomPhase;
-}
+/** @type {Map<string, any>} */
+const rooms = new Map();
 
-const rooms = new Map<string, Room>();
-
-function generateCode(): string {
+function generateCode() {
   const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   let code = "";
   for (let i = 0; i < 6; i++) {
@@ -42,23 +27,19 @@ function generateCode(): string {
   return code;
 }
 
-function uniqueCode(): string {
+function uniqueCode() {
   let code = generateCode();
   while (rooms.has(code)) code = generateCode();
   return code;
 }
 
-function seatOf(room: Room, socketId: string): Seat | null {
+function seatOf(room, socketId) {
   if (room.players.A === socketId) return "A";
   if (room.players.B === socketId) return "B";
   return null;
 }
 
-function buildPublicState(
-  room: Room,
-  socketId: string,
-  opponentLeft = false
-): RoomPublicState {
+function buildPublicState(room, socketId, opponentLeft = false) {
   const you = seatOf(room, socketId);
   const waiting = !room.players.A || !room.players.B;
   const youLocked = you ? room.locks[you] !== null : false;
@@ -80,11 +61,7 @@ function buildPublicState(
   };
 }
 
-function emitRoom(
-  io: Server<ClientToServerEvents, ServerToClientEvents>,
-  room: Room,
-  opponentLeftIds: Set<string> = new Set()
-) {
+function emitRoom(io, room, opponentLeftIds = new Set()) {
   for (const id of [room.players.A, room.players.B]) {
     if (!id) continue;
     io.to(id).emit(
@@ -96,21 +73,21 @@ function emitRoom(
 
 app.prepare().then(() => {
   const httpServer = createServer((req, res) => {
-    const parsedUrl = parse(req.url!, true);
+    const parsedUrl = parse(req.url, true);
     handle(req, res, parsedUrl);
   });
 
-  const io = new Server<ClientToServerEvents, ServerToClientEvents>(httpServer, {
+  const io = new Server(httpServer, {
     path: "/api/socketio",
   });
 
   io.on("connection", (socket) => {
-    let joinedCode: string | null = null;
+    let joinedCode = null;
 
     socket.on("createRoom", (callback) => {
       try {
         const code = uniqueCode();
-        const room: Room = {
+        const room = {
           code,
           players: { A: socket.id, B: null },
           score: emptyScore(),
@@ -172,7 +149,10 @@ app.prepare().then(() => {
         return;
       }
       if (room.phase !== "picking") {
-        callback({ ok: false, error: "Round is already resolved. Start next round." });
+        callback({
+          ok: false,
+          error: "Round is already resolved. Start next round.",
+        });
         return;
       }
       const you = seatOf(room, socket.id);
@@ -246,7 +226,7 @@ app.prepare().then(() => {
       const room = rooms.get(joinedCode);
       if (!room) return;
 
-      const leftIds = new Set<string>();
+      const leftIds = new Set();
       if (room.players.A === socket.id) {
         room.players.A = null;
         room.locks.A = null;

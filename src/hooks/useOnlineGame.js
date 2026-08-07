@@ -2,20 +2,18 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { getSocket } from "@/lib/socket/client";
-import type { Choice } from "@/lib/game/types";
-import type { RoomPublicState } from "@/lib/socket/types";
 
-export function useOnlineGame(initialCode?: string) {
+export function useOnlineGame(initialCode) {
   const [connected, setConnected] = useState(false);
-  const [room, setRoom] = useState<RoomPublicState | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [room, setRoom] = useState(null);
+  const [error, setError] = useState(null);
   const [joining, setJoining] = useState(false);
 
   useEffect(() => {
     const socket = getSocket();
     const onConnect = () => setConnected(true);
     const onDisconnect = () => setConnected(false);
-    const onRoomState = (state: RoomPublicState) => {
+    const onRoomState = (state) => {
       setRoom(state);
       setError(null);
     };
@@ -72,7 +70,7 @@ export function useOnlineGame(initialCode?: string) {
     else socket.once("connect", run);
   }, []);
 
-  const lockChoice = useCallback((choice: Choice) => {
+  const lockChoice = useCallback((choice) => {
     const socket = getSocket();
     socket.emit("lockChoice", choice, (payload) => {
       if (!payload.ok) setError(payload.error);
